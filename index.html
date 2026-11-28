@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#047857">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Tahfidz Al-Qur'an Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- BANNER INSTALASI PWA -->
+  <div id="pwa-banner">
+    <div class="pwa-info">
+      <div class="pwa-icon">📖</div>
+      <div class="pwa-text">
+        <h4>Install Tahfidz Al-Qur'an Pro</h4>
+        <p id="pwa-desc">Pasang di layar utama untuk akses cepat & mode offline.</p>
+      </div>
+    </div>
+    <div class="pwa-actions">
+      <button class="btn-install" id="btn-pwa-install">Install</button>
+      <button class="btn-dismiss" id="btn-pwa-close">✕</button>
+    </div>
+  </div>
+
+  <!-- HEADER MOBILE -->
+  <header class="mobile-header">
+    <div class="mobile-brand">
+      <div class="brand-logo small" id="mobile-logo-box">📖</div>
+      <div>
+        <div class="mobile-title" id="header-lembaga">Tahfidz Pro</div>
+        <div class="mobile-subtitle">Manajemen Hafalan Al-Qur'an</div>
+      </div>
+    </div>
+    <span class="status-pill" id="sync-status-mobile" onclick="syncFromGAS()">● Sinkron</span>
+  </header>
+
+  <div class="app-shell">
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" id="sidebar-logo-box">📖</div>
+        <div>
+          <h1 id="sidebar-lembaga">Tahfidz Pro</h1>
+          <span>Sistem Mutaba'ah Al-Qur'an</span>
+        </div>
+      </div>
+      <button class="nav-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button class="nav-btn" onclick="switchTab('setoran')">✍️ Input Setoran</button>
+      <button class="nav-btn" onclick="switchTab('absensi')">✅ Absensi Santri</button>
+      <button class="nav-btn" onclick="switchTab('santri')">👥 Data Santri</button>
+      <button class="nav-btn" onclick="switchTab('laporan')">🖨️ Rapor & Cetak</button>
+      <button class="nav-btn" onclick="switchTab('pengaturan')">⚙️ Pengaturan</button>
+      <div class="sidebar-footer">
+        <span class="status-pill full" id="sync-status-desktop" onclick="syncFromGAS()">● Terhubung</span>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="section active">
+        <div class="card-header">
+          <h2 class="card-title title-lg">Ringkasan Tahfidz</h2>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="switchTab('absensi')">✅ Absensi</button>
+            <button class="btn btn-primary btn-sm" onclick="switchTab('setoran')">+ Setoran Baru</button>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">Total Santri</div>
+            <div class="val" id="stat-santri">0</div>
+            <div class="sub">Santri aktif terdaftar</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Setoran Hari Ini</div>
+            <div class="val" id="stat-hari-ini">0</div>
+            <div class="sub">Ziyadah & Murojaah</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Hadir Hari Ini</div>
+            <div class="val" id="stat-hadir-hari-ini">0</div>
+            <div class="sub">Rekap absensi hari ini</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Rata-rata Nilai</div>
+            <div class="val" id="stat-rata">0</div>
+            <div class="sub">Kualitas hafalan</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Setoran Terbaru</h3>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('setoran')">Lihat Semua</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Santri</th>
+                  <th>Jenis</th>
+                  <th>Hafalan</th>
+                  <th>Predikat</th>
+                </tr>
+              </thead>
+              <tbody id="recent-setoran-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SETORAN TAHFIDZ -->
+      <section id="tab-setoran" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="form-setoran-title">Catat Setoran Hafalan</h2>
+            <button class="btn btn-outline btn-sm hidden" id="btn-cancel-edit-setoran" onclick="resetSetoranForm()">Batal Edit</button>
+          </div>
+          <form id="form-setoran" onsubmit="saveSetoran(event)">
+            <input type="hidden" id="setoran-id">
+            <div class="form-grid cols-3">
+              <div class="form-group">
+                <label>Tanggal</label>
+                <input type="date" id="str-tanggal" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Nama Santri</label>
+                <select id="str-santri" class="form-control" onchange="autoFillPembimbing()" required></select>
+              </div>
+              <div class="form-group">
+                <label>Jenis Setoran</label>
+                <select id="str-jenis" class="form-control" required>
+                  <option value="Ziyadah">Ziyadah (Hafalan Baru)</option>
+                  <option value="Murojaah">Murojaah (Mengulang)</option>
+                  <option value="Tasmi'">Tasmi' (Ujian Hafalan)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Juz (1 - 30)</label>
+                <select id="str-juz" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Surah Al-Qur'an</label>
+                <select id="str-surah" class="form-control" onchange="updateMaxAyat()" required></select>
+              </div>
+              <div class="form-group ayat-pair">
+                <div>
+                  <label>Ayat Mulai</label>
+                  <input type="number" id="str-ayat-mulai" class="form-control" min="1" value="1" required>
+                </div>
+                <div>
+                  <label>Ayat Selesai</label>
+                  <input type="number" id="str-ayat-selesai" class="form-control" min="1" value="7" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Predikat Kelancaran</label>
+                <select id="str-predikat" class="form-control" required>
+                  <option value="Mumtaz">Mumtaz (Sangat Lancar)</option>
+                  <option value="Jayyid Jiddan">Jayyid Jiddan (Lancar)</option>
+                  <option value="Jayyid">Jayyid (Cukup Lancar)</option>
+                  <option value="Maqbul">Maqbul (Kurang Lancar)</option>
+                  <option value="Perlu Mengulang">Perlu Mengulang</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nilai (0 - 100)</label>
+                <input type="number" id="str-nilai" class="form-control" min="0" max="100" value="90" required>
+              </div>
+              <div class="form-group">
+                <label>Ustadz / Pengampu</label>
+                <input type="text" id="str-ustadz" class="form-control" placeholder="Otomatis terisi saat pilih santri">
+              </div>
+            </div>
+            <div class="form-group mt-12">
+              <label>Catatan Tajwid / Makhroj</label>
+              <input type="text" id="str-catatan" class="form-control" placeholder="Contoh: Perhatikan panjang mad & ghunnah">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-save-setoran">💾 Simpan Setoran</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Riwayat Setoran</h3>
+            <div class="toolbar mb-0">
+              <input type="text" id="search-setoran" class="form-control" placeholder="Cari santri / surah..." oninput="renderSetoran()">
+              <select id="filter-jenis" class="form-control select-sm" onchange="renderSetoran()">
+                <option value="">Semua Jenis</option>
+                <option value="Ziyadah">Ziyadah</option>
+                <option value="Murojaah">Murojaah</option>
+                <option value="Tasmi'">Tasmi'</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Santri</th>
+                  <th>Jenis</th>
+                  <th>Juz / Surah / Ayat</th>
+                  <th>Nilai</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-setoran-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ABSENSI HARIAN SANTRI -->
+      <section id="tab-absensi" class="section">
+        <div class="card no-print" id="card-input-absensi">
+          <div class="card-header">
+            <h2 class="card-title">Absensi Harian Santri</h2>
+            <div class="btn-group">
+              <button class="btn btn-outline btn-sm" onclick="setAllHadir()">✔️ Semua Hadir</button>
+              <button class="btn btn-primary btn-sm" id="btn-save-absensi" onclick="saveAbsensi()">💾 Simpan Absensi</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input type="date" id="abs-tanggal" class="form-control" onchange="renderAbsensiInput()">
+            <select id="abs-halaqah" class="form-control" onchange="renderAbsensiInput()">
+              <option value="">Semua Halaqah</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Santri</th>
+                  <th>Halaqah</th>
+                  <th>Status (H / I / S / A)</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="table-absensi-input"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DATA SANTRI -->
+      <section id="tab-santri" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Manajemen Data Santri</h2>
+            <div class="btn-group">
+              <button class="btn btn-outline btn-sm" onclick="downloadTemplateCSV()">⬇️ Template CSV</button>
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('csv-upload').click()">📤 Unggah CSV</button>
+              <input type="file" id="csv-upload" accept=".csv" class="hidden" onchange="handleCSVUpload(event)">
+              <button class="btn btn-outline btn-sm" onclick="exportSantriCSV()">📊 Export CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="openSantriModal()">+ Tambah Santri</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="search-santri" class="form-control" placeholder="Cari nama, NIS, atau wali..." oninput="renderSantri()">
+            <select id="filter-halaqah" class="form-control select-md" onchange="renderSantri()">
+              <option value="">Semua Halaqah</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NIS</th>
+                  <th>Nama Santri</th>
+                  <th>Halaqah / Kelas</th>
+                  <th>Pembimbing</th>
+                  <th>Target</th>
+                  <th>Wali & WA</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-santri-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PUSAT CETAK DOKUMEN (RAPOR & DAFTAR KEHADIRAN) -->
+      <section id="tab-laporan" class="section">
+        <div class="sub-tabs no-print">
+          <button class="sub-tab-btn active" id="btn-sub-rapor" onclick="switchPrintTab('rapor')">📖 Rapor Mutaba'ah</button>
+          <button class="sub-tab-btn" id="btn-sub-absensi" onclick="switchPrintTab('absensi')">📋 Daftar Kehadiran</button>
+        </div>
+
+        <!-- PANEL 1: RAPOR MUTABA'AH -->
+        <div id="print-pane-rapor" class="print-pane active">
+          <div class="card no-print">
+            <div class="card-header">
+              <h2 class="card-title">Filter Laporan & Kartu Mutaba'ah</h2>
+              <button class="btn btn-primary btn-sm" onclick="cetakRapor()">🖨️ Cetak Rapor (A4/F4)</button>
+            </div>
+            <div class="form-grid cols-3">
+              <div class="form-group">
+                <label>Pilih Santri</label>
+                <select id="lap-santri" class="form-control" onchange="renderLaporan()">
+                  <option value="">-- Semua Santri --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Dari Tanggal</label>
+                <input type="date" id="lap-dari" class="form-control" onchange="renderLaporan()">
+              </div>
+              <div class="form-group">
+                <label>Sampai Tanggal</label>
+                <input type="date" id="lap-sampai" class="form-control" onchange="renderLaporan()">
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="print-area-rapor">
+            <div class="kop-surat">
+              <img class="kop-logo-img hidden" alt="Logo Lembaga">
+              <div class="kop-text">
+                <h2 class="kop-lembaga-text">LEMBAGA TAHFIDZ AL-QUR'AN</h2>
+                <p class="kop-alamat-text">Jl. Pendidikan Islam No. 1</p>
+                <h3>LAPORAN MUTABA'AH HAFALAN AL-QUR'AN</h3>
+                <p id="kop-periode" class="kop-periode"></p>
+              </div>
+            </div>
+
+            <div id="lap-info-santri" class="info-santri-box"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Santri</th>
+                    <th>Jenis</th>
+                    <th>Juz</th>
+                    <th>Surah & Ayat</th>
+                    <th>Predikat (Nilai)</th>
+                    <th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="table-laporan-body"></tbody>
+              </table>
+            </div>
+
+            <div class="print-only ttd-row between">
+              <div class="ttd-box">
+                <p>Mengetahui,<br>Wali Santri</p>
+                <div class="ttd-media"></div>
+                <p>( .................................... )</p>
+              </div>
+              <div class="ttd-box">
+                <p>Pembimbing /<br>Koordinator Tahfidz</p>
+                <div class="ttd-media">
+                  <img class="stempel-img hidden" alt="Stempel">
+                  <img class="ttd-img hidden" alt="Tanda Tangan">
+                </div>
+                <p><strong class="ttd-kepala-text">Ust. Koordinator Tahfidz</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: DAFTAR KEHADIRAN -->
+        <div id="print-pane-absensi" class="print-pane">
+          <div class="card no-print">
+            <div class="card-header">
+              <h2 class="card-title">Filter Rekap & Cetak Daftar Kehadiran</h2>
+              <button class="btn btn-primary btn-sm" onclick="cetakAbsensi()">🖨️ Cetak Daftar Kehadiran</button>
+            </div>
+            <div class="form-grid cols-3">
+              <div class="form-group">
+                <label>Filter Halaqah</label>
+                <select id="rekap-abs-halaqah" class="form-control" onchange="renderRekapAbsensi()">
+                  <option value="">Semua Halaqah</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Dari Tanggal</label>
+                <input type="date" id="rekap-abs-dari" class="form-control" onchange="renderRekapAbsensi()">
+              </div>
+              <div class="form-group">
+                <label>Sampai Tanggal</label>
+                <input type="date" id="rekap-abs-sampai" class="form-control" onchange="renderRekapAbsensi()">
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="print-area-absensi">
+            <div class="kop-surat">
+              <img class="kop-logo-img hidden" alt="Logo Lembaga">
+              <div class="kop-text">
+                <h2 class="kop-lembaga-text">LEMBAGA TAHFIDZ AL-QUR'AN</h2>
+                <p class="kop-alamat-text">Jl. Pendidikan Islam No. 1</p>
+                <h3>DAFTAR REKAP KEHADIRAN SANTRI TAHFIDZ</h3>
+                <p id="kop-periode-abs" class="kop-periode"></p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>NIS</th>
+                    <th>Nama Santri</th>
+                    <th>Halaqah</th>
+                    <th class="text-center">Hadir</th>
+                    <th class="text-center">Izin</th>
+                    <th class="text-center">Sakit</th>
+                    <th class="text-center">Alpa</th>
+                    <th class="text-center">% Hadir</th>
+                  </tr>
+                </thead>
+                <tbody id="table-rekap-absensi"></tbody>
+              </table>
+            </div>
+
+            <div class="print-only ttd-row right">
+              <div class="ttd-box">
+                <p>Pembimbing / Koordinator Tahfidz</p>
+                <div class="ttd-media">
+                  <img class="stempel-img hidden" alt="Stempel">
+                  <img class="ttd-img hidden" alt="Tanda Tangan">
+                </div>
+                <p><strong class="ttd-kepala-text">Ust. Koordinator Tahfidz</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PENGATURAN LEMBAGA, LOGO, TTD & STEMPEL -->
+      <section id="tab-pengaturan" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Identitas Lembaga & Atribut Cetak</h2>
+            <button class="btn btn-outline btn-sm" onclick="syncFromGAS()">🔄 Sinkronkan Data</button>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="form-group">
+              <label>Nama Lembaga / Pesantren</label>
+              <input type="text" id="cfg-lembaga" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Nama Pembimbing / Koordinator Tahfidz</label>
+              <input type="text" id="cfg-kepala" class="form-control">
+            </div>
+          </div>
+          <div class="form-group mt-12">
+            <label>Alamat Lembaga</label>
+            <input type="text" id="cfg-alamat" class="form-control">
+          </div>
+
+          <hr class="divider">
+
+          <h3 class="card-title mb-12">Upload Logo, Tanda Tangan & Stempel</h3>
+          <p class="hint-text mb-16">Gunakan gambar berlatar transparan (PNG) agar hasil cetak pada Rapor & Daftar Kehadiran terlihat rapi.</p>
+
+          <div class="upload-grid">
+            <!-- Upload Logo -->
+            <div class="upload-box">
+              <label class="upload-title">Logo Lembaga</label>
+              <div class="upload-preview" id="prev-logo">
+                <span class="empty-prev">Belum ada logo</span>
+              </div>
+              <input type="file" id="file-logo" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'logo')">
+              <div class="btn-group center">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('file-logo').click()">📤 Upload</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="clearImage('logo')">🗑️</button>
+              </div>
+            </div>
+
+            <!-- Upload TTD -->
+            <div class="upload-box">
+              <label class="upload-title">Tanda Tangan Pembimbing</label>
+              <div class="upload-preview" id="prev-ttd">
+                <span class="empty-prev">Belum ada TTD</span>
+              </div>
+              <input type="file" id="file-ttd" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'ttd')">
+              <div class="btn-group center">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('file-ttd').click()">📤 Upload</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="clearImage('ttd')">🗑️</button>
+              </div>
+            </div>
+
+            <!-- Upload Stempel -->
+            <div class="upload-box">
+              <label class="upload-title">Stempel Lembaga</label>
+              <div class="upload-preview" id="prev-stempel">
+                <span class="empty-prev">Belum ada stempel</span>
+              </div>
+              <input type="file" id="file-stempel" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'stempel')">
+              <div class="btn-group center">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('file-stempel').click()">📤 Upload</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="clearImage('stempel')">🗑️</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="btn-save-lembaga" onclick="savePengaturanLembaga()">💾 Simpan Semua Pengaturan</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- BOTTOM NAV MOBILE -->
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('dashboard')"><span class="ico">📊</span>Home</button>
+    <button onclick="switchTab('setoran')"><span class="ico">✍️</span>Setoran</button>
+    <button onclick="switchTab('absensi')"><span class="ico">✅</span>Absensi</button>
+    <button onclick="switchTab('santri')"><span class="ico">👥</span>Santri</button>
+    <button onclick="switchTab('laporan')"><span class="ico">🖨️</span>Cetak</button>
+    <button onclick="switchTab('pengaturan')"><span class="ico">⚙️</span>Atur</button>
+  </nav>
+
+  <!-- MODAL SANTRI -->
+  <div class="modal-backdrop" id="modal-santri">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-santri-title">Tambah Data Santri</h3>
+        <button class="modal-close" onclick="closeModal('modal-santri')">&times;</button>
+      </div>
+      <form id="form-santri" onsubmit="saveSantri(event)">
+        <input type="hidden" id="snt-id">
+        <div class="form-grid cols-2">
+          <div class="form-group">
+            <label>NIS / ID Santri (Otomatis)</label>
+            <input type="text" id="snt-nis" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Nama Lengkap Santri</label>
+            <input type="text" id="snt-nama" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Halaqah / Kelas</label>
+            <input type="text" id="snt-halaqah" class="form-control" placeholder="Contoh: Kelas 1 / Halaqah A" required>
+          </div>
+          <div class="form-group">
+            <label>Ustadz Pembimbing</label>
+            <input type="text" id="snt-pembimbing" class="form-control" placeholder="Nama Ustadz/ah">
+          </div>
+          <div class="form-group">
+            <label>Target Hafalan (Juz)</label>
+            <input type="number" id="snt-target" class="form-control" min="1" max="30" value="30">
+          </div>
+          <div class="form-group">
+            <label>Nama Wali Santri</label>
+            <input type="text" id="snt-wali" class="form-control">
+          </div>
+        </div>
+        <div class="form-group mt-12">
+          <label>No. WhatsApp Wali (Format: 628xxx)</label>
+          <input type="tel" id="snt-wa" class="form-control" placeholder="6281234567890">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-santri')">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-santri">Simpan Santri</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="modal-box modal-sm">
+      <h3 class="mb-8">Konfirmasi Hapus</h3>
+      <p id="confirm-msg" class="confirm-text">Yakin ingin menghapus data ini?</p>
+      <div class="btn-group center">
+        <button class="btn btn-outline" onclick="closeModal('modal-confirm')">Batal</button>
+        <button class="btn btn-danger" id="btn-confirm-yes">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL LOADING OVERLAY -->
+  <div id="global-loader" class="loader-overlay">
+    <div class="loader-card">
+      <div class="spinner-lg"></div>
+      <p id="loader-text">Memproses data...</p>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

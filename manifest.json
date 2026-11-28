@@ -1,0 +1,24 @@
+{
+  "name": "Tahfidz Al-Qur'an Pro",
+  "short_name": "Tahfidz Pro",
+  "description": "Aplikasi Manajemen Setoran, Absensi, dan Rapor Tahfidz Al-Qur'an",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#047857",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23047857'/%3E%3Cpath d='M120 144c0-18 14-32 32-32h92c28 0 52 14 68 36 16-22 40-36 68-36h12c18 0 32 14 32 32v224c0 18-14 32-32 32h-20c-30 0-54 14-60 32-6-18-30-32-60-32H152c-18 0-32-14-32-32V144z' fill='%23ffffff' opacity='0.95'/%3E%3Cpath d='M256 150v248' stroke='%23047857' stroke-width='12'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23047857'/%3E%3Cpath d='M120 144c0-18 14-32 32-32h92c28 0 52 14 68 36 16-22 40-36 68-36h12c18 0 32 14 32 32v224c0 18-14 32-32 32h-20c-30 0-54 14-60 32-6-18-30-32-60-32H152c-18 0-32-14-32-32V144z' fill='%23ffffff' opacity='0.95'/%3E%3Cpath d='M256 150v248' stroke='%23047857' stroke-width='12'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
