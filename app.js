@@ -1,5 +1,5 @@
 // === URL BACKEND GOOGLE APPS SCRIPT ===
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbwTSX6vQNwKBQGZbaJ7DXJxnRN6t1WEKvVEQMYcZC_TEsUysP4LMCnNK697fFmbic6J/exec';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbz3Nvz4vDXbyihz_z0Rarp7-c3ayz4rTSpJvrKpNT3lGAhHxBfyrvSBSECCbRWT0s0y/exec';
 
 // === DAFTAR 114 SURAH AL-QUR'AN [No, Nama, Jumlah Ayat] ===
 const SURAHS = [
@@ -217,8 +217,8 @@ async function syncFromGAS() {
   }
 }
 
-// === UPLOAD & KOMPRESI GAMBAR (LOGO, TTD, STEMPEL) ===
-function compressImage(file, maxSize = 220) {
+// === UPLOAD & KOMPRESI GAMBAR KE GOOGLE DRIVE ===
+function compressImage(file, maxSize = 420) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -253,14 +253,10 @@ async function handleImageUpload(e, key) {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const dataUrl = await compressImage(file, 220);
-    if (dataUrl.length > 48000) {
-      showToast('Gambar terlalu kompleks, coba file yang lebih sederhana.', 'error');
-      return;
-    }
+    const dataUrl = await compressImage(file, 420);
     state.pengaturan[key] = dataUrl;
     renderPengaturanUI();
-    showToast('Gambar siap. Klik "Simpan Semua Pengaturan" untuk menyimpan.', 'success');
+    showToast('Gambar siap. Klik "Simpan Semua Pengaturan" untuk upload ke Drive.', 'success');
   } catch {
     showToast('Gagal memproses gambar', 'error');
   } finally {
@@ -287,7 +283,6 @@ function generateNextNIS() {
     }
   });
 
-  // Cari nomor urut terkecil mulai dari 1 yang masih kosong
   let nextNum = 1;
   while (usedNumbers.has(nextNum)) {
     nextNum++;
@@ -347,7 +342,6 @@ function openSantriModal(id = null) {
     document.getElementById('snt-wa').value = s.wa_wali || '';
   } else {
     document.getElementById('modal-santri-title').textContent = 'Tambah Data Santri';
-    // Isi NIS otomatis sesuai urutan yang masih kosong
     document.getElementById('snt-nis').value = generateNextNIS();
   }
   openModal('modal-santri');
@@ -451,19 +445,16 @@ function handleCSVUpload(e) {
         wa_wali: (cols[6] || '').replace(/[^0-9]/g, '')
       };
 
-      // Cek apakah NIS sudah ada di data santri
       const existingIdx = state.santri.findIndex(
         s => String(s.nis || '').trim().toLowerCase() === nisVal.toLowerCase()
       );
 
       if (existingIdx > -1) {
-        // Perbarui data santri lama
         const updatedObj = { ...state.santri[existingIdx], ...itemData };
         state.santri[existingIdx] = updatedObj;
         payloadItems.push(updatedObj);
         updatedCount++;
       } else {
-        // Tambah santri baru
         const newObj = { id: 'SNT-' + Date.now() + '-' + i, ...itemData };
         state.santri.push(newObj);
         payloadItems.push(newObj);
@@ -478,7 +469,7 @@ function handleCSVUpload(e) {
       await gasPost({ action: 'bulk_santri', data: payloadItems });
       saveLocal();
       renderAll();
-      showToast(`Selesai! ${addedCount} santri baru, ${updatedCount} data diperbarui.`, 'success');
+      showToast(`Selesai! ${addedCount} santri baru, ${updatedCount} diperbarui.`, 'success');
     } finally {
       hideLoader();
       e.target.value = '';
@@ -824,7 +815,7 @@ function renderDashboard() {
   const recent = state.setoran.slice(0, 8);
   document.getElementById('recent-setoran-body').innerHTML = recent.length ? recent.map(s => `
     <tr>
-      <td>${s.tanggal}</td>
+      <td class="nowrap">${s.tanggal}</td>
       <td><strong>${s.santri_nama}</strong></td>
       <td><span class="badge badge-${s.jenis === 'Ziyadah' ? 'ziyadah' : s.jenis === 'Murojaah' ? 'murojaah' : 'tasmi'}">${s.jenis}</span></td>
       <td>Juz ${s.juz} • ${s.surah} (${s.ayat_mulai}-${s.ayat_selesai})</td>
@@ -844,11 +835,11 @@ function renderSantri() {
 
   document.getElementById('table-santri-body').innerHTML = filtered.length ? filtered.map(s => `
     <tr>
-      <td>${s.nis || '-'}</td>
+      <td class="nowrap">${s.nis || '-'}</td>
       <td><strong>${s.nama}</strong></td>
       <td>${s.halaqah || '-'}</td>
       <td>${s.pembimbing || '-'}</td>
-      <td>${s.target_juz || 30} Juz</td>
+      <td class="nowrap">${s.target_juz || 30} Juz</td>
       <td>${s.wali || '-'}<br><small style="color:var(--muted)">${s.wa_wali || '-'}</small></td>
       <td class="nowrap">
         <button class="btn btn-outline btn-sm" onclick="openSantriModal('${s.id}')">✏️</button>
@@ -908,7 +899,7 @@ function renderLaporan() {
   document.getElementById('table-laporan-body').innerHTML = filtered.length ? filtered.map((s, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td>${s.tanggal}</td>
+      <td class="nowrap">${s.tanggal}</td>
       <td>${s.santri_nama}</td>
       <td>${s.jenis}</td>
       <td>${s.juz}</td>
@@ -919,18 +910,22 @@ function renderLaporan() {
   `).join('') : `<tr><td colspan="8" class="empty-cell">Tidak ada data pada filter ini.</td></tr>`;
 }
 
-// === SIMPAN PENGATURAN ===
+// === SIMPAN PENGATURAN & UPLOAD ASET KE GOOGLE DRIVE ===
 async function savePengaturanLembaga() {
-  setBtnLoading('btn-save-lembaga', true, 'Menyimpan...');
+  setBtnLoading('btn-save-lembaga', true, 'Mengunggah ke Drive...');
   try {
     state.pengaturan.nama_lembaga = document.getElementById('cfg-lembaga').value.trim();
     state.pengaturan.alamat_lembaga = document.getElementById('cfg-alamat').value.trim();
     state.pengaturan.kepala_tahfidz = document.getElementById('cfg-kepala').value.trim();
 
-    await gasPost({ action: 'save_pengaturan', data: state.pengaturan });
+    const res = await gasPost({ action: 'save_pengaturan', data: state.pengaturan });
+    if (res && res.status === 'success' && res.pengaturan) {
+      // Gunakan URL Google Drive yang dikembalikan server
+      state.pengaturan = res.pengaturan;
+    }
     saveLocal();
     renderPengaturanUI();
-    showToast('Pengaturan, logo, TTD & stempel berhasil disimpan!', 'success');
+    showToast('Pengaturan & aset Google Drive berhasil disimpan!', 'success');
   } finally {
     setBtnLoading('btn-save-lembaga', false);
   }

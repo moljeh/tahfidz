@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tahfidz-pro-v5';
+const CACHE_NAME = 'tahfidz-pro-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,10 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.url.includes('script.google.com')) return;
+  const url = event.request.url;
+  if (url.includes('script.google.com') || url.includes('googleusercontent.com')) {
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then(response => {

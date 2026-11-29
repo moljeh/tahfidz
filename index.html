@@ -262,10 +262,10 @@
           <div class="card-header">
             <h2 class="card-title">Manajemen Data Santri</h2>
             <div class="btn-group">
-              <button class="btn btn-outline btn-sm" onclick="downloadTemplateCSV()">⬇️ Template CSV</button>
+              <button class="btn btn-outline btn-sm" onclick="downloadTemplateCSV()">⬇️ Template</button>
               <button class="btn btn-outline btn-sm" onclick="document.getElementById('csv-upload').click()">📤 Unggah CSV</button>
               <input type="file" id="csv-upload" accept=".csv" class="hidden" onchange="handleCSVUpload(event)">
-              <button class="btn btn-outline btn-sm" onclick="exportSantriCSV()">📊 Export CSV</button>
+              <button class="btn btn-outline btn-sm" onclick="exportSantriCSV()">📊 Export</button>
               <button class="btn btn-primary btn-sm" onclick="openSantriModal()">+ Tambah Santri</button>
             </div>
           </div>
@@ -446,7 +446,7 @@
         </div>
       </section>
 
-      <!-- 6. PENGATURAN LEMBAGA, LOGO, TTD & STEMPEL -->
+      <!-- 6. PENGATURAN LEMBAGA, LOGO, TTD & STEMPEL (GOOGLE DRIVE) -->
       <section id="tab-pengaturan" class="section">
         <div class="card">
           <div class="card-header">
@@ -471,11 +471,10 @@
 
           <hr class="divider">
 
-          <h3 class="card-title mb-12">Upload Logo, Tanda Tangan & Stempel</h3>
-          <p class="hint-text mb-16">Gunakan gambar berlatar transparan (PNG) agar hasil cetak pada Rapor & Daftar Kehadiran terlihat rapi.</p>
+          <h3 class="card-title mb-8">Upload Logo, Tanda Tangan & Stempel</h3>
+          <p class="hint-text mb-16">File gambar otomatis tersimpan di folder Google Drive (<strong>Aset_Tahfidz_Pro</strong>). Gunakan format PNG transparan agar hasil cetak rapi.</p>
 
           <div class="upload-grid">
-            <!-- Upload Logo -->
             <div class="upload-box">
               <label class="upload-title">Logo Lembaga</label>
               <div class="upload-preview" id="prev-logo">
@@ -488,7 +487,6 @@
               </div>
             </div>
 
-            <!-- Upload TTD -->
             <div class="upload-box">
               <label class="upload-title">Tanda Tangan Pembimbing</label>
               <div class="upload-preview" id="prev-ttd">
@@ -501,7 +499,6 @@
               </div>
             </div>
 
-            <!-- Upload Stempel -->
             <div class="upload-box">
               <label class="upload-title">Stempel Lembaga</label>
               <div class="upload-preview" id="prev-stempel">
